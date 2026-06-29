@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaterCheck</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topo">
+        <div class="marca">
+            <img src="img/logo-matercheck.png" alt="MaterCheck" class="logo">
+            <div>
+                <p class="rotulo">MaterCheck</p>
+                <h1>Jornada da Maternidade</h1>
+            </div>
+        </div>
+        <p class="subtitulo">Organize checklists de pré-natal, preparação para o parto e pós-parto com calma e clareza.</p>
+    </header>
+
+    <main class="conteudo">
+        <section class="painel-superior">
+            <article class="card apoio">
+                <div class="cabecalho-card">
+                    <span>Mensagem de apoio</span>
+                    <button id="botaoMensagem" class="botao-secundario" type="button">Atualizar</button>
+                </div>
+                <p id="textoMensagem">Carregando mensagem...</p>
+            </article>
+
+            <article class="card resumo">
+                <div class="cabecalho-card">
+                    <span>Progresso</span>
+                    <strong id="percentualConcluido">0%</strong>
+                </div>
+                <div class="barra-progresso" aria-label="Progresso do checklist">
+                    <div id="preenchimentoProgresso"></div>
+                </div>
+                <div class="metricas">
+                    <span>Total: <strong id="totalItens">0</strong></span>
+                    <span>Concluídos: <strong id="itensConcluidos">0</strong></span>
+                    <span>Pendentes: <strong id="itensPendentes">0</strong></span>
+                    <span>Não conformes: <strong id="itensNaoConformes">0</strong></span>
+                    <span>Não se aplica: <strong id="itensNaoAplica">0</strong></span>
+                </div>
+            </article>
+        </section>
+
+        <section class="card checklist-intro">
+            <div>
+                <p class="rotulo">Checklist oficial</p>
+                <h2>Primeiros passos após descobrir a gravidez</h2>
+                <p>Use este checklist para organizar providências, dúvidas e registros iniciais para conversar com a equipe de saúde.</p>
+            </div>
+            <button id="botaoIniciar" class="botao-principal" type="button">Iniciar checklist</button>
+        </section>
+
+        <section id="aviso" class="aviso" hidden></section>
+
+        <section class="area-itens">
+            <div class="titulo-lista">
+                <h2>Itens do checklist</h2>
+                <p id="estadoExecucao">Inicie o checklist para carregar os itens.</p>
+            </div>
+            <div id="listaItens" class="lista-itens"></div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
