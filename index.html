@@ -49,8 +49,8 @@
         <section class="card checklist-intro">
             <div>
                 <p class="rotulo">Checklist oficial</p>
-                <h2>Primeiros passos após descobrir a gravidez</h2>
-                <p>Use este checklist para organizar providências, dúvidas e registros iniciais para conversar com a equipe de saúde.</p>
+                <h2 id="tituloChecklistAtual">Primeiros passos após descobrir a gravidez</h2>
+                <p id="descricaoChecklistAtual">Use este checklist para organizar providências, dúvidas e registros iniciais para conversar com a equipe de saúde.</p>
             </div>
             <button id="botaoIniciar" class="botao-principal" type="button">Iniciar checklist</button>
         </section>
@@ -63,6 +63,56 @@
                 <p id="estadoExecucao">Inicie o checklist para carregar os itens.</p>
             </div>
             <div id="listaItens" class="lista-itens"></div>
+        </section>
+
+        <section class="grade-operacional">
+            <article class="card bloco-operacional">
+                <div class="cabecalho-secao">
+                    <div>
+                        <p class="rotulo">Usuária demonstrativa</p>
+                        <h2>Usuárias cadastradas</h2>
+                    </div>
+                    <button id="botaoCarregarUsuarios" class="botao-secundario" type="button">Atualizar</button>
+                </div>
+
+                <form id="formUsuario" class="formulario">
+                    <input id="nomeUsuario" type="text" placeholder="Nome da usuária" required>
+                    <input id="emailUsuario" type="email" placeholder="E-mail demonstrativo" required>
+                    <button class="botao-principal" type="submit">Criar usuária</button>
+                </form>
+
+                <p class="texto-apoio">Usuária em uso: <strong id="usuarioAtualTexto">1</strong></p>
+                <div id="listaUsuarios" class="lista-compacta"></div>
+            </article>
+
+            <article class="card bloco-operacional">
+                <div class="cabecalho-secao">
+                    <div>
+                        <p class="rotulo">Checklists disponíveis</p>
+                        <h2>Oficiais e personalizados</h2>
+                    </div>
+                    <button id="botaoCarregarChecklists" class="botao-secundario" type="button">Atualizar</button>
+                </div>
+
+                <form id="formChecklist" class="formulario">
+                    <input id="tituloChecklist" type="text" placeholder="Título do checklist personalizado" required>
+                    <textarea id="descricaoChecklist" placeholder="Descrição opcional"></textarea>
+                    <button class="botao-principal" type="submit">Criar checklist</button>
+                </form>
+
+                <div id="listaChecklists" class="lista-cards"></div>
+            </article>
+        </section>
+
+        <section class="card bloco-operacional">
+            <div class="cabecalho-secao">
+                <div>
+                    <p class="rotulo">Histórico</p>
+                    <h2>Execuções iniciadas</h2>
+                </div>
+                <button id="botaoCarregarExecucoes" class="botao-secundario" type="button">Atualizar</button>
+            </div>
+            <div id="listaExecucoes" class="lista-compacta"></div>
         </section>
     </main>
 
