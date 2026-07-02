@@ -8,10 +8,12 @@ let checklistAtualId = CHECKLIST_INICIAL_ID;
 let execucaoAtualId = null;
 let itensChecklist = [];
 let checklistsDisponiveis = [];
+let respostasPorItem = new Map();
 
 const elementos = {
     botaoMensagem: document.querySelector("#botaoMensagem"),
     botaoIniciar: document.querySelector("#botaoIniciar"),
+    botaoCancelarExecucao: document.querySelector("#botaoCancelarExecucao"),
     botaoCarregarUsuarios: document.querySelector("#botaoCarregarUsuarios"),
     botaoCarregarChecklists: document.querySelector("#botaoCarregarChecklists"),
     botaoCarregarExecucoes: document.querySelector("#botaoCarregarExecucoes"),
@@ -100,6 +102,8 @@ function atualizarResumoChecklist(checklist) {
     elementos.estadoExecucao.textContent = "Inicie o checklist para carregar os itens.";
     elementos.listaItens.innerHTML = "";
     execucaoAtualId = null;
+    respostasPorItem = new Map();
+    elementos.botaoCancelarExecucao.hidden = true;
     zerarMetricas();
 }
 
@@ -138,6 +142,8 @@ async function iniciarChecklist() {
         });
 
         execucaoAtualId = execucao.id;
+        respostasPorItem = new Map();
+        elementos.botaoCancelarExecucao.hidden = false;
         elementos.estadoExecucao.textContent = `Execução ${execucaoAtualId} iniciada para o usuário ${usuarioAtualId}.`;
 
         await carregarItensChecklist();
@@ -179,22 +185,82 @@ function renderizarItens() {
                 <span class="item-meta">Item ${item.ordem}</span>
             </div>
             <div class="controle-item">
-                <select aria-label="Status do item">
-                    <option value="pendente">Pendente</option>
-                    <option value="concluido">Concluído</option>
-                    <option value="nao_conforme">Não conforme</option>
-                    <option value="nao_aplica">Não se aplica</option>
-                </select>
+                <div class="marcadores-status" role="group" aria-label="Status do item">
+                    <div class="opcao-status">
+                        <button class="marcador-status marcador-concluido" type="button" data-status="concluido" aria-label="Marcar como concluído" title="Concluído"></button>
+                        <span>Concluído</span>
+                    </div>
+                    <div class="opcao-status">
+                        <button class="marcador-status marcador-nao-aplica" type="button" data-status="nao_aplica" aria-label="Marcar como não se aplica" title="Não se aplica"></button>
+                        <span>Não se aplica</span>
+                    </div>
+                    <div class="opcao-status">
+                        <button class="marcador-status marcador-nao-conforme" type="button" data-status="nao_conforme" aria-label="Marcar como não realizado" title="Não realizado"></button>
+                        <span>Não realizado</span>
+                    </div>
+                </div>
                 <textarea placeholder="Anotação ou comentário"></textarea>
                 <button class="botao-salvar" type="button">Salvar</button>
             </div>
         `;
 
+        const respostaSalva = respostasPorItem.get(item.id);
+
+        if (respostaSalva) {
+            card.dataset.statusSelecionado = respostaSalva.status;
+            const botaoStatus = card.querySelector(`[data-status="${respostaSalva.status}"]`);
+
+            if (botaoStatus) {
+                botaoStatus.classList.add("selecionado");
+            }
+        }
+
+        card.querySelectorAll(".marcador-status").forEach((botao) => {
+            botao.addEventListener("click", () => selecionarStatusItem(card, botao));
+        });
+
+        const textarea = card.querySelector("textarea");
+
+        if (respostaSalva?.comentario) {
+            textarea.value = respostaSalva.comentario;
+        }
+
+        textarea.addEventListener("input", () => marcarItemComoAlterado(card));
+
         const botaoSalvar = card.querySelector(".botao-salvar");
+
+        if (respostaSalva) {
+            botaoSalvar.classList.add("salvo");
+            botaoSalvar.textContent = "Salvo";
+        }
+
         botaoSalvar.addEventListener("click", () => salvarRespostaItem(card));
 
         elementos.listaItens.appendChild(card);
     });
+}
+
+function selecionarStatusItem(card, botaoSelecionado) {
+    const statusJaSelecionado = botaoSelecionado.classList.contains("selecionado");
+
+    card.querySelectorAll(".marcador-status").forEach((botao) => {
+        botao.classList.remove("selecionado");
+    });
+
+    if (statusJaSelecionado) {
+        card.dataset.statusSelecionado = "";
+        return;
+    }
+
+    botaoSelecionado.classList.add("selecionado");
+    card.dataset.statusSelecionado = botaoSelecionado.dataset.status;
+    marcarItemComoAlterado(card);
+}
+
+function marcarItemComoAlterado(card) {
+    const botao = card.querySelector(".botao-salvar");
+    botao.classList.remove("salvo");
+    botao.textContent = "Salvar";
 }
 
 async function salvarRespostaItem(card) {
@@ -204,9 +270,14 @@ async function salvarRespostaItem(card) {
     }
 
     const itemId = Number(card.dataset.itemId);
-    const select = card.querySelector("select");
+    const statusSelecionado = card.dataset.statusSelecionado;
     const textarea = card.querySelector("textarea");
     const botao = card.querySelector(".botao-salvar");
+
+    if (!statusSelecionado) {
+        mostrarAviso("Escolha um quadradinho antes de salvar este item.");
+        return;
+    }
 
     botao.disabled = true;
     botao.textContent = "Salvando...";
@@ -216,21 +287,29 @@ async function salvarRespostaItem(card) {
             method: "POST",
             body: JSON.stringify({
                 item_id: itemId,
-                status: select.value,
+                status: statusSelecionado,
                 comentario: textarea.value
             })
         });
 
         limparAviso();
+        respostasPorItem.set(itemId, {
+            item_id: itemId,
+            status: statusSelecionado,
+            comentario: textarea.value
+        });
+        botao.classList.add("salvo");
         botao.textContent = "Salvo";
-        await atualizarMetricas();
-        await carregarExecucoes();
 
-        setTimeout(() => {
-            botao.textContent = "Salvar";
-        }, 1000);
+        try {
+            await atualizarMetricas();
+            await carregarExecucoes();
+        } catch (erroAtualizacao) {
+            mostrarAviso("Resposta salva. Não foi possível atualizar o resumo agora.");
+        }
     } catch (erro) {
         mostrarAviso("Não foi possível salvar este item. Confira a API e tente novamente.");
+        botao.classList.remove("salvo");
         botao.textContent = "Salvar";
     } finally {
         botao.disabled = false;
@@ -426,6 +505,38 @@ async function excluirChecklist(id) {
     }
 }
 
+async function excluirExecucao(id, mostrarMensagem = true) {
+    try {
+        await chamarApi(`/api/execucoes/${id}`, { method: "DELETE" });
+
+        if (execucaoAtualId === id) {
+            execucaoAtualId = null;
+            respostasPorItem = new Map();
+            elementos.listaItens.innerHTML = "";
+            elementos.estadoExecucao.textContent = "Execução cancelada. Inicie novamente quando quiser preencher.";
+            elementos.botaoCancelarExecucao.hidden = true;
+            zerarMetricas();
+        }
+
+        await carregarExecucoes();
+
+        if (mostrarMensagem) {
+            mostrarAviso("Registro de execução excluído. O checklist oficial foi preservado.");
+        }
+    } catch (erro) {
+        mostrarAviso("Não foi possível excluir este registro de execução.");
+    }
+}
+
+async function cancelarExecucaoAtual() {
+    if (!execucaoAtualId) {
+        mostrarAviso("Não há execução aberta para cancelar.");
+        return;
+    }
+
+    await excluirExecucao(execucaoAtualId);
+}
+
 async function carregarExecucoes() {
     try {
         const execucoes = await chamarApi("/api/execucoes");
@@ -444,8 +555,15 @@ async function carregarExecucoes() {
                     <p><strong>Execução ${execucao.id}</strong></p>
                     <small>Usuário ${execucao.usuario_id} - Checklist ${execucao.checklist_id}</small>
                 </div>
-                <small>Atualizada em ${new Date(execucao.data_ultima_atualizacao).toLocaleString("pt-BR")}</small>
+                <div class="acoes">
+                    <small>Atualizada em ${new Date(execucao.data_ultima_atualizacao).toLocaleString("pt-BR")}</small>
+                    <button class="botao-mini" type="button" data-acao="abrir">Abrir</button>
+                    <button class="botao-perigo" type="button" data-acao="excluir">Excluir registro</button>
+                </div>
             `;
+
+            linha.querySelector('[data-acao="abrir"]').addEventListener("click", () => abrirExecucao(execucao));
+            linha.querySelector('[data-acao="excluir"]').addEventListener("click", () => excluirExecucao(execucao.id));
             elementos.listaExecucoes.appendChild(linha);
         });
     } catch (erro) {
@@ -453,8 +571,47 @@ async function carregarExecucoes() {
     }
 }
 
+async function abrirExecucao(execucao) {
+    limparAviso();
+
+    try {
+        usuarioAtualId = execucao.usuario_id;
+        checklistAtualId = execucao.checklist_id;
+        execucaoAtualId = execucao.id;
+        elementos.botaoCancelarExecucao.hidden = false;
+        atualizarUsuarioAtual(execucao.usuario_id);
+
+        if (!checklistsDisponiveis.length) {
+            checklistsDisponiveis = await chamarApi("/api/checklists");
+        }
+
+        const checklist = checklistsDisponiveis.find((item) => item.id === checklistAtualId);
+
+        if (checklist) {
+            elementos.tituloChecklistAtual.textContent = checklist.titulo;
+            elementos.descricaoChecklistAtual.textContent = checklist.descricao || "Checklist selecionado para execução.";
+        }
+
+        itensChecklist = await chamarApi(`/api/checklists/${checklistAtualId}/itens`);
+        const respostas = await chamarApi(`/api/execucoes/${execucaoAtualId}/respostas`);
+        respostasPorItem = new Map(respostas.map((resposta) => [resposta.item_id, resposta]));
+
+        renderizarItens();
+        await atualizarMetricas();
+        elementos.estadoExecucao.textContent = `Execução ${execucaoAtualId} aberta para consulta e edição.`;
+        mostrarAviso("Execução aberta. Você pode consultar ou alterar respostas salvas.");
+        elementos.tituloChecklistAtual.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    } catch (erro) {
+        mostrarAviso("Não foi possível abrir esta execução.");
+    }
+}
+
 elementos.botaoMensagem.addEventListener("click", carregarMensagemApoio);
 elementos.botaoIniciar.addEventListener("click", iniciarChecklist);
+elementos.botaoCancelarExecucao.addEventListener("click", cancelarExecucaoAtual);
 elementos.botaoCarregarUsuarios.addEventListener("click", carregarUsuarios);
 elementos.botaoCarregarChecklists.addEventListener("click", carregarChecklists);
 elementos.botaoCarregarExecucoes.addEventListener("click", carregarExecucoes);

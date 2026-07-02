@@ -40,7 +40,7 @@
                     <span>Total: <strong id="totalItens">0</strong></span>
                     <span>Concluídos: <strong id="itensConcluidos">0</strong></span>
                     <span>Pendentes: <strong id="itensPendentes">0</strong></span>
-                    <span>Não conformes: <strong id="itensNaoConformes">0</strong></span>
+                    <span>Não realizados: <strong id="itensNaoConformes">0</strong></span>
                     <span>Não se aplica: <strong id="itensNaoAplica">0</strong></span>
                 </div>
             </article>
@@ -52,7 +52,10 @@
                 <h2 id="tituloChecklistAtual">Primeiros passos após descobrir a gravidez</h2>
                 <p id="descricaoChecklistAtual">Use este checklist para organizar providências, dúvidas e registros iniciais para conversar com a equipe de saúde.</p>
             </div>
-            <button id="botaoIniciar" class="botao-principal" type="button">Iniciar checklist</button>
+            <div class="acoes-checklist">
+                <button id="botaoIniciar" class="botao-principal" type="button">Iniciar checklist</button>
+                <button id="botaoCancelarExecucao" class="botao-perigo" type="button" hidden>Cancelar execução</button>
+            </div>
         </section>
 
         <section id="aviso" class="aviso" hidden></section>

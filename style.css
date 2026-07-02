@@ -24,12 +24,29 @@ body {
 }
 
 .topo {
+    position: relative;
+    overflow: hidden;
     background: #e7eee9;
     border-bottom: 1px solid var(--linha);
-    padding: 24px;
+    padding: 32px 24px;
+}
+
+.topo::after {
+    content: "";
+    position: absolute;
+    right: max(24px, calc((100vw - 1120px) / 2));
+    top: 50%;
+    width: 260px;
+    height: 260px;
+    background: url("img/logo-matercheck.png") center / contain no-repeat;
+    opacity: 0.12;
+    transform: translateY(-50%);
+    pointer-events: none;
 }
 
 .marca {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -38,8 +55,8 @@ body {
 }
 
 .logo {
-    width: 68px;
-    height: 68px;
+    width: 92px;
+    height: 92px;
     object-fit: contain;
     background: var(--superficie);
     border-radius: 8px;
@@ -73,6 +90,8 @@ h2 {
 }
 
 .subtitulo {
+    position: relative;
+    z-index: 1;
     max-width: 1120px;
     margin: 16px auto 0;
     color: var(--texto-suave);
@@ -131,6 +150,11 @@ button {
     border-radius: 6px;
     cursor: pointer;
     font-weight: 700;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.08s ease, box-shadow 0.18s ease;
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
 }
 
 button:disabled {
@@ -147,6 +171,16 @@ button:disabled {
 
 .botao-principal:hover:not(:disabled) {
     background: var(--principal-escuro);
+}
+
+.botao-principal:focus-visible,
+.botao-secundario:focus-visible,
+.botao-mini:focus-visible,
+.botao-perigo:focus-visible,
+.botao-salvar:focus-visible,
+.marcador-status:focus-visible {
+    outline: 3px solid rgba(47, 117, 111, 0.25);
+    outline-offset: 2px;
 }
 
 .botao-secundario {
@@ -197,6 +231,12 @@ button:disabled {
     margin-bottom: 0;
     color: var(--texto-suave);
     line-height: 1.5;
+}
+
+.acoes-checklist {
+    display: grid;
+    gap: 10px;
+    min-width: 190px;
 }
 
 .grade-operacional {
@@ -346,7 +386,7 @@ input {
 
 .item-card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 180px;
+    grid-template-columns: 1fr;
     gap: 14px;
     padding: 16px;
     background: var(--superficie);
@@ -366,10 +406,9 @@ input {
 
 .controle-item {
     display: grid;
-    gap: 10px;
+    gap: 12px;
 }
 
-select,
 textarea {
     width: 100%;
     border: 1px solid var(--linha);
@@ -379,15 +418,85 @@ textarea {
     font: inherit;
 }
 
-select {
-    min-height: 40px;
-    padding: 8px 10px;
-}
-
 textarea {
-    min-height: 82px;
+    min-height: 118px;
     padding: 10px;
     resize: vertical;
+}
+
+.marcadores-status {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: min(100%, 430px);
+    justify-self: end;
+}
+
+.opcao-status {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.opcao-status span {
+    color: var(--texto-suave);
+    font-size: 0.72rem;
+    line-height: 1.1;
+    text-align: center;
+}
+
+.marcador-status {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 2px solid var(--linha);
+    border-radius: 6px;
+    background: #ffffff;
+    color: transparent;
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+.marcador-status:hover:not(:disabled) {
+    border-color: var(--principal);
+    box-shadow: 0 4px 12px rgba(39, 50, 54, 0.12);
+}
+
+.marcador-status.selecionado {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(39, 50, 54, 0.14);
+}
+
+.marcador-concluido.selecionado {
+    border-color: #2f8f57;
+    background: #e7f5ec;
+    color: #257345;
+}
+
+.marcador-concluido.selecionado::before {
+    content: "✓";
+}
+
+.marcador-nao-aplica.selecionado {
+    border-color: #111111;
+    background: #f1f1f1;
+    color: #111111;
+}
+
+.marcador-nao-aplica.selecionado::before {
+    content: "−";
+}
+
+.marcador-nao-conforme.selecionado {
+    border-color: #c0392b;
+    background: #fdecea;
+    color: #b02a1f;
+}
+
+.marcador-nao-conforme.selecionado::before {
+    content: "×";
 }
 
 .botao-salvar {
@@ -395,10 +504,21 @@ textarea {
     padding: 10px 12px;
     background: var(--apoio);
     color: #ffffff;
+    width: min(100%, 430px);
+    justify-self: end;
 }
 
 .botao-salvar:hover:not(:disabled) {
     background: #a85b4e;
+}
+
+.botao-salvar.salvo {
+    background: #2f8f57;
+    color: #ffffff;
+}
+
+.botao-salvar.salvo:hover:not(:disabled) {
+    background: #257345;
 }
 
 @media (max-width: 840px) {
@@ -432,8 +552,15 @@ textarea {
     }
 
     .logo {
-        width: 54px;
-        height: 54px;
+        width: 68px;
+        height: 68px;
+    }
+
+    .topo::after {
+        width: 160px;
+        height: 160px;
+        right: -28px;
+        opacity: 0.09;
     }
 
     .conteudo {

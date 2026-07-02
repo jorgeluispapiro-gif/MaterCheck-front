@@ -4,7 +4,7 @@
 
 Frontend acadêmico do MaterCheck, uma SPA simples em HTML, CSS e JavaScript puro para consumir a API Flask do projeto.
 
-Nesta versão, a tela mostra uma mensagem de apoio, permite selecionar checklists oficiais ou personalizados, inicia uma execução, registra status e anotações por item e atualiza métricas de progresso.
+Nesta versão, a tela mostra uma mensagem de apoio, permite selecionar checklists oficiais ou personalizados, inicia uma execução, registra status e anotações por item, consulta execuções já preenchidas e atualiza métricas de progresso.
 
 Também existem áreas simples para usuárias demonstrativas, criação de checklist personalizado e histórico de execuções.
 
@@ -62,6 +62,8 @@ O frontend consome as principais rotas da API:
 - `GET /api/checklists/<id>/itens`
 - `GET /api/execucoes`
 - `POST /api/execucoes`
+- `DELETE /api/execucoes/<id>`
+- `GET /api/execucoes/<id>/respostas`
 - `POST /api/execucoes/<id>/respostas`
 - `GET /api/execucoes/<id>/metricas`
 
